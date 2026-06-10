@@ -42,14 +42,16 @@ function App() {
 
   const penelizeScore = () => {score >penelty ? setScore(score-penelty) : setScore(0) }
 
+  const [showMobileHelp,setShowMobileHelp] = useState(false)
+
   return (
     <>
       <Title />
       <div className="board-container">
         <Board matrixState = {[matrix, setMatrix]} addScore = {addScore}  />
-        <SidePanel modeState = {[mode, setMode]} best = {best}/> 
+        <SidePanel modeState = {[mode, setMode]} best = {best} showHelp = {showMobileHelp} /> 
       </div> 
-      <Menu score = {score} restart = {()=>{resetMatrix(); setScore(0)}} next = {()=>{resetMatrix(); penelizeScore() }} />
+      <Menu score = {score} restart = {()=>{resetMatrix(); setScore(0)}} next = {()=>{resetMatrix(); penelizeScore() }} help = {()=>{setShowMobileHelp(!showMobileHelp)}}/>
     </>
   )
 }

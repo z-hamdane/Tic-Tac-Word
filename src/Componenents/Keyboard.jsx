@@ -48,7 +48,7 @@ const Keybord = (props) => {
                         <KeyRow row={row} key={index} />
                     ))
                 }
-                <button className="collapse-button" onClick={()=>props.hideKeyboard()}>\/</button>
+                <button className="collapse-button" onClick={()=>props.hideKeyboard()}>x</button>
             </div>
             :
             <>

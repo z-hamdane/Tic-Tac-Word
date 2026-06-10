@@ -5,21 +5,22 @@ import next from "../assets/next.svg"
 const SidePanel = (props) => {
 
     const [mode,setMode] = props.modeState
+    const showHelp = props.showHelp
 
     return ( 
-        <div className="side-panel">
+        <div className= "side-panel" >
           
             <button className="mode-switcher" onClick={()=> setMode(1-mode)}>
                 <div className="switch">
                     <div data-selected = {mode == 0}>1 Player</div>
-                    <div data-selected = {mode == 1}>Local 1v1</div>
+                    <div data-selected = {mode == 1}>Local 1v1 </div>
                 </div>  
             </button>
-            <h2>
-                How to play
-            </h2>
 
-            <div className="instructions">
+            <div className = {showHelp? "instructions" : "show-on-mobile" + " instructions"}>
+                <h2>
+                    How to play
+                </h2>
                 {
                 mode == 0?
                 (

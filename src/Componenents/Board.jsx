@@ -7,6 +7,7 @@ const Board = (props) => {
     const [listening, setListening] = useState(null)
     const [matrix, setMatrix] = props.matrixState  
     
+    
     const updateCell = (letter) => {
         const [rowIndex,colIndex] = listening
         setMatrix(prev => {
@@ -82,11 +83,13 @@ const Board = (props) => {
 
 
     useEffect( () =>
-    {
+    {   
         //stop interactions
         if(!listening)
             return
+        
         const [rowIndex, colIndex] = listening
+        
         const diff = rowIndex-colIndex
 
         const rowArray = matrix[rowIndex]
@@ -106,6 +109,7 @@ const Board = (props) => {
                 validateWord(word)
                 break
             }
+        setListening(null)
 
     }, [matrix])
 
@@ -118,7 +122,6 @@ const Board = (props) => {
                 if (listening && /^[a-z]$/i.test(e.key)) {
                     updateCell(e.key.toLowerCase())
                     window.removeEventListener("keydown", handleInput)
-                    setListening(null)
                 }
             }
 
