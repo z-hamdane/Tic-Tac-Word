@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import words from "../words"
 import Keybord from "./Keyboard";
+import { extractWords,findWord } from "../wordLogic";
 
 const Board = (props) => {
 
@@ -8,48 +8,62 @@ const Board = (props) => {
     const [matrix, setMatrix] = props.matrixState  
     const [turn, setTurn] = useState(0)
     
+
+    //reset the turn counter on mode switch
     useEffect(()=>
     {
         setTurn(0)
     },[props.mode])
-    
-    
-    const updateCell = (letter) => {
-        const [rowIndex,colIndex] = listening
-        setMatrix(prev => {
-            const newMatrix = [...prev]
-            newMatrix[rowIndex] = [...newMatrix[rowIndex]]
-            newMatrix[rowIndex][colIndex] = {letter,state:"active"}
-            return newMatrix
-        });
-        setTurn(turn+1)
-    }
 
-    const extractWords = (array,index,axis) => {
 
-        var [min,max] = [index-1,index+1]
-        const wordlist = []
+    //triggers substring extraction (horizontally, vertically and diagonaly) when a letter is entered then triggers word search in the dictionary
+    useEffect( () =>
+    {   
+        if(!listening)
+            return
+        
+        const [rowIndex, colIndex] = listening
+        
+        const diff = rowIndex-colIndex
 
-        var string = array[index].letter  
-        const buffer = [[string,index,axis]]
+        const rowArray = matrix[rowIndex]
+        const wordlist = extractWords(rowArray, colIndex,"row")
 
-        while(max < array.length && array[max].state == "active"){
-            string = string + array[max].letter
-            buffer.push([string,index,axis])
-            max++
-        }
-        wordlist.push(...buffer)
 
-        while(min >= 0 && array[min].state== "active"){
-            for(const i in buffer){
-                buffer[i]  = [array[min].letter+buffer[i][0],min,axis]  
+        const colArray = matrix.map((row)=>row[colIndex])
+        wordlist.push(...extractWords(colArray, rowIndex,"col"))
+
+        const diagArray = matrix.map((row, i) => row[i - diff]).filter(value => value !== undefined)
+        wordlist.push(...extractWords(diagArray, diff >= 0 ? colIndex : rowIndex,"diag"))
+        wordlist.sort((a, b) => b[0].length - a[0].length)
+
+        findWord(wordlist,validateWord)
+
+        setListening(null)
+
+    }, [matrix])
+
+
+    //creates an input event listener when a cell is selected
+    useEffect(
+        ()=>
+        {
+            const handleInput = (e) =>
+            {
+                if (listening && /^[a-z]$/i.test(e.key)) {
+                    updateCell(e.key.toLowerCase())
+                    window.removeEventListener("keydown", handleInput)
+                }
             }
-            wordlist.push(...buffer)
-            min--
-        }
-        return wordlist.filter(w=>w[0].length > 1)
-    }
 
+            if (listening){
+            window.addEventListener("keydown", handleInput)
+            return () => window.removeEventListener("keydown", handleInput)
+            }
+        },
+        [listening])
+    
+    //hilights a valid word in the board (by flaging each cell constituting it) and triggers score incrementation
     const validateWord = (word) => {
         const usedList = []
 
@@ -89,55 +103,17 @@ const Board = (props) => {
     }
 
 
-    useEffect( () =>
-    {   
-        //stop interactions
-        if(!listening)
-            return
-        
-        const [rowIndex, colIndex] = listening
-        
-        const diff = rowIndex-colIndex
-
-        const rowArray = matrix[rowIndex]
-        const wordlist = extractWords(rowArray, colIndex,"row")
-
-
-        const colArray = matrix.map((row)=>row[colIndex])
-        wordlist.push(...extractWords(colArray, rowIndex,"col"))
-
-        const diagArray = matrix.map((row, i) => row[i - diff]).filter(value => value !== undefined)
-        wordlist.push(...extractWords(diagArray, diff >= 0 ? colIndex : rowIndex,"diag"))
-        wordlist.sort((a, b) => b[0].length - a[0].length)
-
-        for(const word of wordlist)
-            if(words.has(word[0]))
-            {
-                validateWord(word)
-                break
-            }
-        setListening(null)
-
-    }, [matrix])
-
-
-    useEffect(
-        ()=>
-        {
-            const handleInput = (e) =>
-            {
-                if (listening && /^[a-z]$/i.test(e.key)) {
-                    updateCell(e.key.toLowerCase())
-                    window.removeEventListener("keydown", handleInput)
-                }
-            }
-
-            if (listening){
-            window.addEventListener("keydown", handleInput)
-            return () => window.removeEventListener("keydown", handleInput)
-            }
-        },
-        [listening])
+    //updates a cell's content on input
+    const updateCell = (letter) => {
+        const [rowIndex,colIndex] = listening
+        setMatrix(prev => {
+            const newMatrix = [...prev]
+            newMatrix[rowIndex] = [...newMatrix[rowIndex]]
+            newMatrix[rowIndex][colIndex] = {letter,state:"active"}
+            return newMatrix
+        });
+        setTurn(turn+1)
+    }
     
 
     return ( 

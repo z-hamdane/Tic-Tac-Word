@@ -59,7 +59,16 @@ function App() {
           
   }
 
-  const penelizeScore = () => {score >penelty ? setScore(score-penelty) : setScore(0) }
+  //score gets penelized when the board is reset on a continue
+  const penelizeScore = () => {
+    score > penelty
+      ? setScore(score - penelty)
+      : setScore(0);
+
+    mode == 1 && score2 > penelty
+      ? setScore2(score2 - penelty)
+      : setScore2(0)
+  }
 
   const [showMobileHelp,setShowMobileHelp] = useState(false)
 
@@ -70,7 +79,7 @@ function App() {
         <Board matrixState = {[matrix, setMatrix]} addScore = {addScore} mode = {mode} />
         <SidePanel modeState = {[mode, changeMode]} best = {best} showHelp = {showMobileHelp} /> 
       </div> 
-      <Menu score = {score} restart = {()=>{resetMatrix(); setScore(0)}} next = {()=>{resetMatrix(); penelizeScore() }} help = {()=>{setShowMobileHelp(!showMobileHelp)}} score2 = {mode == 0? null : score2} />
+      <Menu score = {score} restart = {()=>{resetMatrix(); setScore(0); setScore2(0)}} next = {()=>{resetMatrix(); penelizeScore() }} help = {()=>{setShowMobileHelp(!showMobileHelp)}} score2 = {mode == 0? null : score2} />
     </>
   )
 }
