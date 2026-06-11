@@ -6,6 +6,12 @@ const Board = (props) => {
 
     const [listening, setListening] = useState(null)
     const [matrix, setMatrix] = props.matrixState  
+    const [turn, setTurn] = useState(0)
+    
+    useEffect(()=>
+    {
+        setTurn(0)
+    },[props.mode])
     
     
     const updateCell = (letter) => {
@@ -16,6 +22,7 @@ const Board = (props) => {
             newMatrix[rowIndex][colIndex] = {letter,state:"active"}
             return newMatrix
         });
+        setTurn(turn+1)
     }
 
     const extractWords = (array,index,axis) => {
@@ -48,7 +55,7 @@ const Board = (props) => {
 
         let axisPath = null 
 
-        props.addScore(word[0].length)
+        props.addScore(word[0].length, turn)
 
         switch (word[2]) {
             case "row":
@@ -140,7 +147,7 @@ const Board = (props) => {
                 <div key={rowIndex} className="board-row">
                     {row.map((cell,colIndex)=>
                     (
-                        <button className="board-cell" key={colIndex} data-state= {cell.state} onClick={()=>{cell.state == "active" || setListening([rowIndex,colIndex])}}> 
+                        <button className="board-cell" key={colIndex} data-state= {cell.state} data-player= {props.mode == 1 && "P"+(turn%2+1)} onClick={()=>{cell.state == "active" || setListening([rowIndex,colIndex])}}> 
                             {cell.letter.toUpperCase()} 
                         </button>
                     )

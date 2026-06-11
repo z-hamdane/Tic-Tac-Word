@@ -66,6 +66,8 @@ body {
     cursor: pointer;
 }
 
+
+
 .board-cell:hover[data-state="empty"]
 {
     transform: scale(1.05);
@@ -80,6 +82,12 @@ body {
 .board-cell:focus[data-state="empty"]
 {
     animation: blinkColor 0.7s infinite;
+}
+
+.board-cell:not([data-player="false"])[data-state="empty"]:focus::after
+{
+    content: attr(data-player);
+    color:rgb(187, 187, 187);
 }
 
 .board-cell[data-state="used"]

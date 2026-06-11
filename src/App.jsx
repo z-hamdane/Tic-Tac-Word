@@ -26,18 +26,37 @@ function App() {
   
   const [matrix, setMatrix] = useState(generateMatrix(...boardDimentions))
   const [score, setScore] = useState(0)
+  const [score2, setScore2] = useState(0)
   const [best, setBest] = useState(() => {
     return Number(localStorage.getItem("best")) || 0
   });
   const [mode, setMode] = useState(0)
 
-  const addScore = (value) => 
+  const changeMode = (x) =>
   {
-      const newScore = score + value*20
+    setMode(x)
+    setScore(0)
+    setScore2(0)
+    resetMatrix()
+  }
+
+  const addScore = (value, turn) => 
+  {
+      
+      const weighted = 20*value
+      if(mode == 1 && turn % 2 == 0)
+      {
+        setScore2(score2 + weighted)
+        return
+      }
+      const newScore = score + weighted
       setScore(newScore)
-      if(newScore > best)
-          setBest(newScore)
-          localStorage.setItem("best", newScore)
+      if(mode == 0 && newScore > best)
+      {
+        setBest(newScore)
+        localStorage.setItem("best", newScore)
+      }
+          
   }
 
   const penelizeScore = () => {score >penelty ? setScore(score-penelty) : setScore(0) }
@@ -48,10 +67,10 @@ function App() {
     <>
       <Title />
       <div className="board-container">
-        <Board matrixState = {[matrix, setMatrix]} addScore = {addScore}  />
-        <SidePanel modeState = {[mode, setMode]} best = {best} showHelp = {showMobileHelp} /> 
+        <Board matrixState = {[matrix, setMatrix]} addScore = {addScore} mode = {mode} />
+        <SidePanel modeState = {[mode, changeMode]} best = {best} showHelp = {showMobileHelp} /> 
       </div> 
-      <Menu score = {score} restart = {()=>{resetMatrix(); setScore(0)}} next = {()=>{resetMatrix(); penelizeScore() }} help = {()=>{setShowMobileHelp(!showMobileHelp)}}/>
+      <Menu score = {score} restart = {()=>{resetMatrix(); setScore(0)}} next = {()=>{resetMatrix(); penelizeScore() }} help = {()=>{setShowMobileHelp(!showMobileHelp)}} score2 = {mode == 0? null : score2} />
     </>
   )
 }
